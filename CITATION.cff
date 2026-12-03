@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software or result archive, please cite it as below."
+title: "jhtdb-wind-tda: preregistered persistent-homology analysis of wind-farm wake states on JHTDB-Wind"
+authors:
+  - family-names: Nguyen
+    given-names: Xuan Khoi
+version: 1.0.0
+date-released: 2026-12-03
+license: MIT
+keywords:
+  - persistent homology
+  - topological data analysis
+  - wind-farm wakes
+  - large-eddy simulation
+  - JHTDB-Wind

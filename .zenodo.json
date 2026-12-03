@@ -1,0 +1,13 @@
+{
+  "title": "jhtdb-wind-tda: preregistered persistent-homology analysis of wind-farm wake states on JHTDB-Wind (code and hash-verified results, v1.0.0)",
+  "upload_type": "software",
+  "description": "Code, frozen protocol, amendment log and hash-verified result archive (E0-E6) for the study 'Persistent-Homology Signatures of Wind-Farm Wake States from Virtual-Sensor Time Series: A Cross-Regime Evaluation on JHTDB-Wind'. Raw JHTDB-Wind velocity data are not redistributed; they are retrieved from the Johns Hopkins Turbulence Databases with the included scripts.",
+  "creators": [{"name": "Nguyen, Xuan Khoi", "affiliation": "Independent Researcher, Ho Chi Minh City, Vietnam"}],
+  "license": "MIT",
+  "keywords": ["persistent homology", "topological data analysis", "wind-farm wakes", "large-eddy simulation", "JHTDB-Wind", "reproducibility"],
+  "related_identifiers": [
+    {"identifier": "10.26144/D8ES-FC15", "relation": "isDerivedFrom", "scheme": "doi"},
+    {"identifier": "10.5194/wes-10-2821-2025", "relation": "references", "scheme": "doi"},
+    {"identifier": "10.1063/5.0283412", "relation": "references", "scheme": "doi"}
+  ]
+}

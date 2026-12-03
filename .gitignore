@@ -1,0 +1,31 @@
+# Credentials and access
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*token*.json
+*.cookie
+*.secret
+# Data / experimental outputs (store in private Google Drive)
+data/
+results/
+*.parquet
+*.feather
+*.zarr/
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.csv
+!config/*.csv
+# Derived and temporary
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.venv/
+venv/
+*.log
+.DS_Store

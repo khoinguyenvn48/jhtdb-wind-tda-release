@@ -1,0 +1,191 @@
+protocol:
+  name: JHTDB-Wind TDA Protocol
+  version: "1.0"
+  frozen_at: "2026-08-24"
+  researcher: Nguyen Xuan Khoi
+  decision: GO conditional on G0/E0
+  manuscript_title: "Persistent-Homology Signatures of Wind-Farm Wake States from Virtual-Sensor Time Series: Cross-Regime Evaluation on JHTDB-Wind"
+  novelty_limit: "Joint reproducible evaluation of delay-embedded PH, classical descriptors, and cross-regime classification; no first-ever PH claim."
+  operational_amendment:
+    id: LIVE-E0-001
+    recorded_at: "2026-08-24"
+    reason: "Mounted Giverny 3.6.2 exposes inclusive maxima of 3598.0 s and 86398.0 s. Counts and complete-window expectations were corrected before E1."
+    outcome_blind: true
+
+environment:
+  python: ">=3.9,<3.14"
+  giverny: "3.6.2"
+  seed: 20260824
+
+physics:
+  rotor_diameter_m: 126.0
+  hub_height_m: 90.0
+  native_dt_s: 0.5
+  spatial_interpolation: lag8
+  temporal_interpolation: none
+  variable: velocity
+
+retrieval:
+  temporal_chunk_samples: 3600
+  temporal_chunk_seconds: 1800.0
+  join_validation: exact_native_time_vector
+
+datasets:
+  neutral:
+    id: nbl_windfarm
+    first_time_s: 0.0
+    last_time_s: 3598.0
+    expected_times: 7197
+    rows: [1, 2, 4, 6, 8, 10]
+    columns: 6
+    turbine_x_formula: "12348 + 882*(row-1)"
+    y_m: [315, 945, 1575, 2205, 2835, 3465]
+  diurnal:
+    id: diurnal_windfarm
+    first_time_s: 0.0
+    last_time_s: 86398.0
+    expected_times: 172797
+    rows: [1, 4]
+    columns: 2
+    turbine_x_formula: "7717.5 + 882*(row-1)"
+    y_m: [315, 945]
+    candidate_coordinates_require_e0_pass: true
+
+tasks:
+  e1_neutral_primary:
+    upstream_row: 1
+    downstream_row: 6
+    offset_D: -1.0
+  e2_common_support:
+    upstream_row: 1
+    downstream_row: 6
+    matching_variables: [mean_u, ti_u]
+    minimum_pairs: 60
+    maximum_absolute_smd: 0.10
+    caliper_pooled_logit_sd: 0.20
+  e3_neutral_transfer_source:
+    upstream_row: 1
+    downstream_row: 4
+    offset_D: -1.0
+  e4_diurnal_transfer_target:
+    upstream_row: 1
+    downstream_row: 4
+    offset_D: -1.0
+    yaw_threshold_primary_deg: 10
+    yaw_threshold_sensitivity_deg: [5, 15]
+    minimum_windows_per_class_per_regime: 60
+  e5_wake_depth:
+    rows: [1, 2, 4, 6, 8, 10]
+    offset_D: -1.0
+
+windowing:
+  primary_seconds: 120
+  primary_overlap: 0.0
+  sensitivity_seconds: [60, 180, 300]
+  sensitivity_overlap: 0.5
+  downsample_dt_s: 1.0
+
+features:
+  sets: [C, T, C+T]
+  classical:
+    components: [u, v, w]
+    families: [moments, turbulence, reynolds_covariance, autocorrelation, welch_spectrum, extremes]
+  topology:
+    primary_signal: u_fluctuation
+    coefficient_field: 2
+    homology_dimensions: [0, 1]
+    transform: compact_summaries
+    embedding:
+      method: ami_fnn
+      tau_search: [1, 20]
+      m_search: [3, 8]
+      fallback_tau: 4
+      fallback_m: 4
+    scaling: training_global
+    empty_h1: zero_features_plus_indicator
+    infinite_h0: exclude
+    crosscheck_fraction: 0.10
+    crosscheck_min_fraction: 0.05
+    crosscheck_tolerance: 0.00001
+    secondary_transforms:
+      persistence_image:
+        resolution: 20
+        sigma: 0.05
+        weight: persistence
+      landscape:
+        layers: 5
+        grid_points: 100
+        pca_variance: 0.95
+        pca_max_components: 10
+
+splits:
+  neutral_train_end_s: 2400.0
+  neutral_holdout_start_s: 2400.0
+  outer_spatial: leave_one_column_out
+  crossed_test: held_column_and_final_1200s
+  inner_group_seconds: 600
+  forbidden: [random_row_split, overlapping_window_cross_fold, test_fitted_preprocessing]
+
+models:
+  primary:
+    name: logistic_l2
+    C: [0.001, 0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]
+    class_weight: balanced
+  secondary:
+    rbf_svm:
+      C: [0.1, 1.0, 10.0, 100.0]
+      gamma: [scale, 0.001, 0.01, 0.1]
+    random_forest:
+      n_estimators: [300, 500]
+      max_depth: [3, 5, 8, null]
+      min_samples_leaf: [1, 3, 5, 10]
+      max_features: [sqrt, 0.5, 1.0]
+
+statistics:
+  bootstrap_replicates: 2000
+  permutation_replicates: 2000
+  alpha: 0.05
+  fdr_q: 0.05
+  cluster_neutral: column_x_window
+  cluster_diurnal_minutes: 30
+  cluster_diurnal_sensitivity_minutes: 60
+  h1_practical_delta_ba: 0.03
+  h2_strong_ba: 0.55
+  h3_practical_ood_advantage: 0.03
+
+diurnal_regimes:
+  afternoon_convective: [0.0, 10800.0]
+  stable_night: [25200.0, 46800.0]
+  morning_transition: [54000.0, 64800.0]
+  post_transition_convective: [68400.0, 82800.0]
+
+secondary_ood:
+  few_shot_recalibration_fraction: 0.10
+  within_diurnal:
+    convective_regimes: [afternoon_convective, post_transition_convective]
+    stable_regimes: [stable_night]
+
+robustness_registered:
+  - id: homology_dimension
+    values: [H0_only, H1_only]
+  - id: signal
+    values: [u_fluctuation, speed_fluctuation, multivariate_uvw]
+  - id: window_seconds
+    values: [60, 120, 180, 300]
+  - id: tau_samples
+    values: [2, 4, 6, 8]
+  - id: embedding_dimension
+    values: [3, 4, 5, 6]
+  - id: scaling
+    values: [training_global, per_window]
+  - id: sampling_dt_s
+    values: [0.5, 1.0]
+  - id: sensor_offset_D
+    values: [-0.5, -1.0, -2.0]
+
+stop_go:
+  G0: "Exact client, smoke array, endpoints, coordinates, and yaw semantics pass."
+  G1: "Raw traces and classical summaries are physically plausible."
+  G2: "Ripser and GUDHI agree on a deterministic 5-10% subset within tolerance."
+  G3: "At least one of matched BA>0.55, delta BA>0.02, or systematic wake-depth trend; otherwise retain negative-results route."
+  G4: "Depth-matched OOD behavior is interpretable whether positive or negative."

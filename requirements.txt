@@ -1,0 +1,13 @@
+givernylocal==3.6.2
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.8.0
+matplotlib==3.10.8
+seaborn==0.13.2
+PyYAML==6.0.3
+pyarrow>=18,<24
+ripser==0.6.15
+persim>=0.3.8,<0.4
+gudhi>=3.11,<4
+joblib==1.5.3
