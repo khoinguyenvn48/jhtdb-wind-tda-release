@@ -4,6 +4,7 @@ title: "jhtdb-wind-tda: preregistered persistent-homology analysis of wind-farm 
 authors:
   - family-names: Nguyen
     given-names: Xuan Khoi
+    orcid: "https://orcid.org/0009-0007-7898-0546"
 version: 1.0.0
 date-released: 2026-12-03
 license: MIT
